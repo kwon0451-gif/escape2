@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우주와 은하 방탈출 · 5개의 문과 금고</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --surface: #0f172a;
+      --card: #16223f;
+      --border: #2a3b68;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --success: #10b981;
+      --danger: #f43f5e;
+      --primary: #6366f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #162247 0%, #070b1a 55%, #03050b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1px 1px at 76% 18%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(2px 2px at 46% 68%, rgba(56,189,248,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 85% 80%, rgba(251,191,36,0.35), transparent);
+      background-size: 320px 320px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(8px);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-top h1 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-top: 1px solid rgba(42, 59, 104, 0.65);
+      padding-top: 10px;
+      font-size: 0.88rem;
+    }
+    .hud-pill {
+      background: rgba(5, 8, 20, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--muted);
+    }
+    .hud-pill strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* Collected Safe Digits Bar */
+    .vault-bar {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .vault-bar-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .digit-slots {
+      display: flex;
+      gap: 8px;
+    }
+    .digit-slot {
+      width: 44px;
+      height: 48px;
+      border-radius: 10px;
+      border: 2px dashed rgba(251, 191, 36, 0.45);
+      background: rgba(5, 8, 20, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--muted);
+      transition: all 0.25s ease;
+    }
+    .digit-slot small {
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--muted);
+    }
+    .digit-slot.unlocked {
+      border-style: solid;
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+    }
+
+    /* Main Card */
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 26px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hidden { display: none !important; }
+
+    .stage-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.5);
+      color: #a5b4fc;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .card h2 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .story {
+      background: rgba(5, 8, 20, 0.6);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 12px 12px 0;
+      color: #cbd5e1;
+      font-size: 0.96rem;
+    }
+    .question {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 620px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+    .opt-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(5, 8, 20, 0.72);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+    .opt-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      color: #fff;
+    }
+
+    button.btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    button.btn:hover { background: #334155; }
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      padding: 12px 24px;
+    }
+    button.btn-primary:hover { background: #4f46e5; }
+    button.btn-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0f172a;
+      padding: 12px 24px;
+      font-weight: 900;
+    }
+    button.btn-hint {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    button.btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    input[type="text"], input[type="number"] {
+      font-family: inherit;
+      background: #050814;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 100%;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .hint-box {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+    .feedback {
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+    .feedback.error {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+    .feedback.success {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    /* Reward digit reveal */
+    .digit-reward {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.9));
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .digit-reward .big-num {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--gold);
+      background: #050814;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      width: 58px;
+      height: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Safe Vault Keypad */
+    .vault-panel {
+      background: #070c1c;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+    .vault-screen {
+      width: 100%;
+      background: #02040a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      text-align: center;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      min-height: 62px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .key {
+      font-family: inherit;
+      background: #16223f;
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .key:hover { background: #22335c; }
+    .key.util { font-size: 0.95rem; background: #1e293b; color: #cbd5e1; }
+
+    /* Clear Screen */
+    .cert-box {
+      background: linear-gradient(145deg, #162247, #0b1124);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cert-stat {
+      background: rgba(5, 8, 20, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .cert-stat span { display: block; font-size: 0.8rem; color: var(--muted); }
+    .cert-stat strong { font-size: 1.2rem; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <h1>🌌 우주와 은하 방탈출 · 5개의 문과 비밀 금고</h1>
+        <button class="btn btn-sm" id="resetBtn">🔄 처음부터</button>
+      </div>
+      <div class="hud">
+        <div class="hud-pill">탐사대원 <strong id="hudName">-</strong></div>
+        <div class="hud-pill">경과 시간 <strong id="hudTime">00:00</strong></div>
+        <div class="hud-pill">힌트 사용 <strong id="hudHints">0회</strong></div>
+        <div class="hud-pill">열린 문 <strong id="hudDoors">0 / 5</strong></div>
+      </div>
+    </header>
+
+    <div class="vault-bar">
+      <div class="vault-bar-title">🔐 모은 금고 번호 (순서대로 입력)</div>
+      <div class="digit-slots" id="digitSlots">
+        <div class="digit-slot" data-slot="0"><small>1문</small><span>?</span></div>
+        <div class="digit-slot" data-slot="1"><small>2문</small><span>?</span></div>
+        <div class="digit-slot" data-slot="2"><small>3문</small><span>?</span></div>
+        <div class="digit-slot" data-slot="3"><small>4문</small><span>?</span></div>
+        <div class="digit-slot" data-slot="4"><small>5문</small><span>?</span></div>
+      </div>
+    </div>
+
+    <!-- Intro Screen -->
+    <section class="card" id="introScreen">
+      <span class="stage-badge">MISSION START</span>
+      <h2>은하 관측소에 갇혔다!</h2>
+      <p class="story">
+        관측소 비상 금고 안에 지구 복귀 열쇠가 들어 있습니다.<br />
+        <strong>우주와 은하</strong>에 관한 <strong>5개의 문</strong>을 열어 <strong>금고 번호 5자리</strong>를 모두 모으고, 마지막 금고를 열어 탈출하세요!
+      </p>
+      <div style="max-width:340px;">
+        <label for="playerNameInput" style="display:block; font-size:0.9rem; font-weight:700; color:#cbd5e1; margin-bottom:6px;">탐사대원 이름 (예: 30101 김민수)</label>
+        <input type="text" id="playerNameInput" placeholder="이름을 입력하세요" maxlength="20" />
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="startBtn">🚀 방탈출 시작하기</button>
+      </div>
+    </section>
+
+    <!-- Door Container (rendered dynamically by JS) -->
+    <section class="card hidden" id="stageScreen">
+      <span class="stage-badge" id="stageBadge">제 1문</span>
+      <h2 id="stageTitle"></h2>
+      <p class="story" id="stageStory"></p>
+      <p class="question" id="stageQuestion"></p>
+      <div class="options-grid" id="stageOptions"></div>
+
+      <div class="action-row" id="stageActions">
+        <button class="btn btn-primary" id="checkBtn">문 열기 확인</button>
+        <button class="btn btn-hint" id="hintBtn">💡 힌트 보기</button>
+      </div>
+      <div class="hint-box hidden" id="hintBox"></div>
+      <div class="feedback hidden" id="feedbackBox"></div>
+
+      <div class="digit-reward hidden" id="digitReward">
+        <div>
+          <div style="font-size:0.86rem; color:var(--gold); font-weight:800;">🔓 문이 열렸습니다!</div>
+          <div style="font-size:1.05rem; font-weight:700;">획득한 금고 번호를 기억하세요!</div>
+        </div>
+        <div class="big-num" id="rewardDigit">?</div>
+        <button class="btn btn-gold" id="nextStageBtn">다음 문으로 ▶</button>
+      </div>
+    </section>
+
+    <!-- Final Safe Vault Screen -->
+    <section class="card hidden" id="vaultScreen">
+      <span class="stage-badge" style="border-color:var(--gold); color:var(--gold); background:rgba(251,191,36,0.16);">FINAL VAULT · 비밀 금고</span>
+      <h2>5자리 금고 번호를 입력해 탈출하세요!</h2>
+      <p class="story">
+        1번 문부터 5번 문까지 차례대로 모은 <strong>5자리 숫자</strong>를 키패드로 입력하고 <strong>열기</strong>를 누르세요.
+      </p>
+      <div class="vault-panel">
+        <div class="vault-screen" id="vaultDisplay">_____</div>
+        <div class="keypad">
+          <button class="key" data-k="1">1</button>
+          <button class="key" data-k="2">2</button>
+          <button class="key" data-k="3">3</button>
+          <button class="key" data-k="4">4</button>
+          <button class="key" data-k="5">5</button>
+          <button class="key" data-k="6">6</button>
+          <button class="key" data-k="7">7</button>
+          <button class="key" data-k="8">8</button>
+          <button class="key" data-k="9">9</button>
+          <button class="key util" id="vaultClear">지움</button>
+          <button class="key" data-k="0">0</button>
+          <button class="key util" id="vaultBack">←</button>
+        </div>
+        <button class="btn btn-gold" id="unlockVaultBtn" style="width:100%;">🔐 금고 열기</button>
+      </div>
+      <div class="feedback hidden" id="vaultFeedback"></div>
+    </section>
+
+    <!-- Clear Screen -->
+    <section class="card hidden" id="clearScreen">
+      <div class="cert-box">
+        <div style="font-size:2.8rem;">🎉</div>
+        <h2 style="color:var(--gold); font-size:1.7rem;">금고 해제 · 탈출 성공!</h2>
+        <p style="color:#cbd5e1;"><strong id="certName" style="color:#fff;">탐사대원</strong>님, 우주와 은하의 모든 비밀을 풀어 무사히 탈출했습니다!</p>
+        <div class="cert-stats">
+          <div class="cert-stat"><span>소요 시간</span><strong id="certTime">00:00</strong></div>
+          <div class="cert-stat"><span>힌트 사용</span><strong id="certHints">0회</strong></div>
+          <div class="cert-stat"><span>금고 암호</span><strong style="color:var(--gold);">47291</strong></div>
+        </div>
+      </div>
+      <div class="action-row" style="justify-content:center;">
+        <button class="btn btn-primary" id="replayBtn">🔄 다시 도전하기</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STAGES = [
+      {
+        badge: '제 1문 · 우리은하',
+        title: '우리가 속한 은하의 모습',
+        story: '첫 번째 문에는 우리은하를 위에서 본 사진이 걸려 있습니다. 우리은하의 특징을 정확히 찾아야 문이 열립니다.',
+        question: 'Q1. 우리은하에 대한 설명으로 옳은 것은?',
+        options: [
+          '① 중심에 막대 모양이 있는 막대 나선 은하이다.',
+          '② 나선팔이 없는 둥근 타원 은하이다.',
+          '③ 지름이 약 100광년으로 태양계보다 조금 크다.',
+          '④ 태양계는 우리은하의 정중앙에 위치한다.'
+        ],
+        answer: 0,
+        digit: '4',
+        hint: '우리은하의 지름은 약 10만 광년이며, 태양계는 중심에서 약 2.7만 광년 떨어진 나선팔에 있습니다.'
+      },
+      {
+        badge: '제 2문 · 외부 은하 분류',
+        title: '허블의 은하 분류',
+        story: '두 번째 보안 장치는 은하의 모양을 구분하는 문제입니다.',
+        question: 'Q2. 일정한 모양이나 대칭이 없으며 성간 물질과 젊은 별이 많이 분포하는 은하는?',
+        options: [
+          '① 정상 나선 은하',
+          '② 막대 나선 은하',
+          '③ 타원 은하',
+          '④ 불규칙 은하'
+        ],
+        answer: 3,
+        digit: '7',
+        hint: '이름 그대로 "규칙이 없는" 모양의 은하입니다. 예: 대마젤란 은하'
+      },
+      {
+        badge: '제 3문 · 별의 연주 시차',
+        title: '별까지의 거리 측정',
+        story: '세 번째 문 앞에서 관측 장비가 별의 거리를 묻고 있습니다.',
+        question: 'Q3. 어떤 별의 연주 시차가 0.1″(초)일 때, 이 별까지의 거리는 몇 pc(파섹)인가?',
+        options: [
+          '① 0.1 pc',
+          '② 1 pc',
+          '③ 10 pc',
+          '④ 100 pc'
+        ],
+        answer: 2,
+        digit: '2',
+        hint: '거리(pc) = 1 / 연주 시차(″) 입니다. 1 ÷ 0.1 = ?'
+      },
+      {
+        badge: '제 4문 · 별의 색과 온도',
+        title: '가장 뜨거운 별 찾기',
+        story: '네 번째 문은 표면 온도가 가장 높은 별을 골라야 열립니다.',
+        question: 'Q4. 다음 중 표면 온도가 가장 높은 별의 색깔은?',
+        options: [
+          '① 파란색',
+          '② 노란색',
+          '③ 주황색',
+          '④ 붉은색'
+        ],
+        answer: 0,
+        digit: '9',
+        hint: '별은 표면 온도가 높을수록 파란색, 낮을수록 붉은색을 띱니다.'
+      },
+      {
+        badge: '제 5문 · 우주 팽창',
+        title: '커지는 우주와 은하의 움직임',
+        story: '마지막 문입니다! 이 문을 열면 금고의 마지막 5번째 숫자가 나옵니다.',
+        question: 'Q5. 우주가 팽창할 때 나타나는 현상으로 옳은 것은?',
+        options: [
+          '① 은하 자체의 크기가 점점 커진다.',
+          '② 은하 사이의 거리가 점점 멀어진다.',
+          '③ 우리은하가 우주의 유일한 중심이다.',
+          '④ 가까이 있는 은하가 더 빨리 멀어진다.'
+        ],
+        answer: 1,
+        digit: '1',
+        hint: '풍선을 불면 표면(공간)이 늘어나면서 스티커(은하) 사이의 거리가 멀어집니다.'
+      }
+    ];
+
+    const VAULT_CODE = STAGES.map(s => s.digit).join(''); // 47291
+
+    let state = {
+      name: '',
+      currentStage: 0,
+      selectedOpt: null,
+      unlockedDigits: [null, null, null, null, null],
+      stageCleared: false,
+      hintsUsed: 0,
+      hintOpened: {},
+      seconds: 0,
+      timerId: null,
+      vaultInput: ''
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateHUD() {
+      $('hudName').textContent = state.name || '-';
+      $('hudTime').textContent = formatTime(state.seconds);
+      $('hudHints').textContent = `${state.hintsUsed}회`;
+      const opened = state.unlockedDigits.filter(d => d !== null).length;
+      $('hudDoors').textContent = `${opened} / 5`;
+
+      document.querySelectorAll('.digit-slot').forEach((slot, i) => {
+        const val = state.unlockedDigits[i];
+        slot.classList.toggle('unlocked', val !== null);
+        slot.querySelector('span').textContent = val !== null ? val : '?';
+      });
+    }
+
+    function startTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.seconds++;
+        $('hudTime').textContent = formatTime(state.seconds);
+      }, 1000);
+    }
+
+    function showOnly(id) {
+      ['introScreen', 'stageScreen', 'vaultScreen', 'clearScreen'].forEach(s => {
+        $(s).classList.toggle('hidden', s !== id);
+      });
+    }
+
+    function renderStage(idx) {
+      state.currentStage = idx;
+      state.selectedOpt = null;
+      state.stageCleared = false;
+      const st = STAGES[idx];
+
+      $('stageBadge').textContent = st.badge;
+      $('stageTitle').textContent = st.title;
+      $('stageStory').textContent = st.story;
+      $('stageQuestion').textContent = st.question;
+      $('hintBox').textContent = `💡 힌트: ${st.hint}`;
+      $('hintBox').classList.add('hidden');
+      $('feedbackBox').classList.add('hidden');
+      $('digitReward').classList.add('hidden');
+      $('checkBtn').disabled = false;
+
+      const optWrap = $('stageOptions');
+      optWrap.innerHTML = '';
+      st.options.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = text;
+        btn.addEventListener('click', () => {
+          if (state.stageCleared) return;
+          optWrap.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.selectedOpt = i;
+        });
+        optWrap.appendChild(btn);
+      });
+
+      $('nextStageBtn').textContent = idx === STAGES.length - 1 ? '🔐 금고로 이동 ▶' : '다음 문으로 ▶';
+      showOnly('stageScreen');
+      updateHUD();
+    }
+
+    $('startBtn').addEventListener('click', () => {
+      state.name = $('playerNameInput').value.trim() || '익명 탐사대원';
+      startTimer();
+      renderStage(0);
+    });
+
+    $('hintBtn').addEventListener('click', () => {
+      const box = $('hintBox');
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        if (!state.hintOpened[state.currentStage]) {
+          state.hintOpened[state.currentStage] = true;
+          state.hintsUsed++;
+          updateHUD();
+        }
+      } else {
+        box.classList.add('hidden');
+      }
+    });
+
+    $('checkBtn').addEventListener('click', () => {
+      if (state.stageCleared) return;
+      const fb = $('feedbackBox');
+      if (state.selectedOpt === null) {
+        fb.className = 'feedback error';
+        fb.textContent = '먼저 보기를 하나 선택해 주세요!';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const st = STAGES[state.currentStage];
+      if (state.selectedOpt === st.answer) {
+        state.stageCleared = true;
+        state.unlockedDigits[state.currentStage] = st.digit;
+        fb.classList.add('hidden');
+        $('rewardDigit').textContent = st.digit;
+        $('digitReward').classList.remove('hidden');
+        $('checkBtn').disabled = true;
+        updateHUD();
+      } else {
+        fb.className = 'feedback error';
+        fb.textContent = '❌ 문이 열리지 않았어요. 힌트를 참고해 다시 생각해 보세요!';
+        fb.classList.remove('hidden');
+      }
+    });
+
+    $('nextStageBtn').addEventListener('click', () => {
+      if (state.currentStage < STAGES.length - 1) {
+        renderStage(state.currentStage + 1);
+      } else {
+        state.vaultInput = '';
+        updateVaultDisplay();
+        $('vaultFeedback').classList.add('hidden');
+        showOnly('vaultScreen');
+      }
+    });
+
+    function updateVaultDisplay() {
+      const filled = state.vaultInput.padEnd(5, '_');
+      $('vaultDisplay').textContent = filled;
+    }
+
+    document.querySelectorAll('.key[data-k]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.vaultInput.length < 5) {
+          state.vaultInput += btn.dataset.k;
+          updateVaultDisplay();
+        }
+      });
+    });
+    $('vaultClear').addEventListener('click', () => {
+      state.vaultInput = '';
+      updateVaultDisplay();
+    });
+    $('vaultBack').addEventListener('click', () => {
+      state.vaultInput = state.vaultInput.slice(0, -1);
+      updateVaultDisplay();
+    });
+
+    $('unlockVaultBtn').addEventListener('click', () => {
+      const fb = $('vaultFeedback');
+      if (state.vaultInput === VAULT_CODE) {
+        if (state.timerId) clearInterval(state.timerId);
+        $('certName').textContent = state.name;
+        $('certTime').textContent = formatTime(state.seconds);
+        $('certHints').textContent = `${state.hintsUsed}회`;
+        showOnly('clearScreen');
+      } else {
+        fb.className = 'feedback error';
+        fb.textContent = '❌ 암호가 틀렸습니다! 위쪽 "모은 금고 번호"를 순서대로 확인해 보세요.';
+        fb.classList.remove('hidden');
+      }
+    });
+
+    function resetAll() {
+      if (state.timerId) clearInterval(state.timerId);
+      state = {
+        name: '',
+        currentStage: 0,
+        selectedOpt: null,
+        unlockedDigits: [null, null, null, null, null],
+        stageCleared: false,
+        hintsUsed: 0,
+        hintOpened: {},
+        seconds: 0,
+        timerId: null,
+        vaultInput: ''
+      };
+      $('playerNameInput').value = '';
+      showOnly('introScreen');
+      updateHUD();
+    }
+
+    $('resetBtn').addEventListener('click', resetAll);
+    $('replayBtn').addEventListener('click', resetAll);
+
+    updateHUD();
+  </script>
+</body>
+</html>
